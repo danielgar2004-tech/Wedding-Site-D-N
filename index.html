@@ -31,6 +31,24 @@
 <meta name="twitter:description" content="Con mucho cariño, te invitamos a celebrar nuestra boda en Cajamarca, Perú.">
 <meta name="twitter:image" content="https://boda-danielynarumi.vercel.app/assets/og/vista-previa.jpg">
 <link rel="preload" as="image" href="assets/photos/bienvenida.webp" media="(max-width: 767px)">
+<script>
+  // Modo Zoom: invitación para quienes solo se conectarán al discurso.
+  // Se activa con el dato "z" dentro del enlace personalizado (?i=…) o, para revisar, con ?modo=zoom
+  window.DN_ZOOM = (function () {
+    try {
+      var p = new URLSearchParams(location.search);
+      if (p.get('modo') === 'zoom') return true;
+      var q = p.get('i');
+      if (!q) return false;
+      var b = q.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var bytes = Uint8Array.from(atob(b), function (c) { return c.charCodeAt(0); });
+      var d = JSON.parse(new TextDecoder().decode(bytes));
+      return !!(d && d.z);
+    } catch (e) { return false; }
+  })();
+  if (window.DN_ZOOM) document.documentElement.classList.add('modo-zoom');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
@@ -2433,6 +2451,20 @@
   .btn-primary:hover { background: var(--gold-ink); }
   .modal-close { color: var(--ink-warm); }
 
+  /* ── MODO ZOOM (invitados que solo se conectan al discurso) ── */
+  html.modo-zoom [data-solo="presencial"],
+  html:not(.modo-zoom) [data-solo="zoom"] { display: none !important; }
+  .modo-zoom #evento .evento-card { padding-bottom: 36px; }
+  .evento-card-zoom-note { margin-bottom: 0; }
+  .modo-zoom #evento .zoom-card {
+    background: var(--navy-dark);
+    max-width: none;
+    margin: 28px -12px 0;
+    padding: 36px 22px 32px;
+  }
+  .modo-zoom #evento .zoom-card > .zoom-detail:first-of-type { display: none; }   /* la fecha ya está en la tarjeta */
+  .modo-zoom #evento .zoom-card .svg-icon { margin-bottom: 14px; }
+
   /* ── RESPONSIVE ── */
   /* Menú compacto hasta que caben todos los enlaces en una línea */
   @media (max-width: 1180px) {
@@ -2578,13 +2610,14 @@
     <li><a href="#historia">Nuestra Historia</a></li>
     <li><a href="#galeria">Galería</a></li>
     <li><a href="#evento">Ceremonia</a></li>
-    <li><a href="#zoom">Zoom</a></li>
-    <li><a href="#recepcion">Recepción</a></li>
-    <li><a href="#dresscode">Dress Code</a></li>
-    <li><a href="#musica">Música</a></li>
-    <li><a href="#rsvp">Confirmación</a></li>
-    <li><a href="#fotos">Fotos</a></li>
+    <li data-solo="presencial"><a href="#zoom">Zoom</a></li>
+    <li data-solo="presencial"><a href="#recepcion">Recepción</a></li>
+    <li data-solo="presencial"><a href="#dresscode">Dress Code</a></li>
+    <li data-solo="presencial"><a href="#musica">Música</a></li>
+    <li data-solo="presencial"><a href="#rsvp">Confirmación</a></li>
+    <li data-solo="presencial"><a href="#fotos">Fotos</a></li>
     <li><a href="#regalos">Regalos</a></li>
+    <li data-solo="zoom"><a href="#deseos">Buenos deseos</a></li>
   </ul>
   <button class="nav-toggle" onclick="toggleMobileNav()" aria-label="Menú">
     <span></span><span></span><span></span>
@@ -2594,12 +2627,12 @@
   <a href="#historia" onclick="closeMobileNav()">Nuestra Historia</a>
   <a href="#galeria" onclick="closeMobileNav()">Galería</a>
   <a href="#evento" onclick="closeMobileNav()">Ceremonia</a>
-  <a href="#zoom" onclick="closeMobileNav()">Zoom</a>
-  <a href="#recepcion" onclick="closeMobileNav()">Recepción</a>
-  <a href="#dresscode" onclick="closeMobileNav()">Dress Code</a>
-  <a href="#musica" onclick="closeMobileNav()">Música</a>
-  <a href="#rsvp" onclick="closeMobileNav()">Confirmación</a>
-  <a href="#fotos" onclick="closeMobileNav()">Fotos</a>
+  <a href="#zoom" onclick="closeMobileNav()" data-solo="presencial">Zoom</a>
+  <a href="#recepcion" onclick="closeMobileNav()" data-solo="presencial">Recepción</a>
+  <a href="#dresscode" onclick="closeMobileNav()" data-solo="presencial">Dress Code</a>
+  <a href="#musica" onclick="closeMobileNav()" data-solo="presencial">Música</a>
+  <a href="#rsvp" onclick="closeMobileNav()" data-solo="presencial">Confirmación</a>
+  <a href="#fotos" onclick="closeMobileNav()" data-solo="presencial">Fotos</a>
   <a href="#regalos" onclick="closeMobileNav()">Regalos</a>
   <a href="#deseos" onclick="closeMobileNav()">Buenos deseos</a>
 </div>
@@ -2785,7 +2818,8 @@
 <section id="evento" class="floral-section">
   <div class="floral-left"></div>
   <div class="floral-right"></div>
-  <span class="section-label reveal">11 de Abril · 2027</span>
+  <span class="section-label reveal" data-solo="presencial">11 de Abril · 2027</span>
+  <span class="section-label reveal" data-solo="zoom">Transmisión en vivo · 11&nbsp;de&nbsp;Abril&nbsp;·&nbsp;2027</span>
   <h2 class="section-title reveal">Ceremonia</h2>
   <p class="section-subtitle reveal">Un momento que recordaremos toda la vida</p>
   <p class="reveal" style="font-family: var(--serif); font-style: italic; font-size: clamp(0.95rem, 2vw, 1.1rem); color: var(--gold-dark); text-align: center; margin-bottom: 40px; line-height: 1.8;">
@@ -2825,12 +2859,15 @@
         <span class="evento-card-time">2:00 PM</span>
       </div>
       <p class="evento-card-year">MMXXVII</p>
-      <p class="evento-card-place">Salón del Reino de los Testigos de Jehová</p>
-      <p class="evento-card-address">Prol. Pachacútec 537<br>Baños del Inca 06004, Cajamarca</p>
-      <p class="evento-card-puntualidad">
+      <p class="evento-card-place" data-solo="presencial">Salón del Reino de los Testigos de Jehová</p>
+      <p class="evento-card-address" data-solo="presencial">Prol. Pachacútec 537<br>Baños del Inca 06004, Cajamarca</p>
+      <p class="evento-card-puntualidad evento-card-zoom-note" data-solo="zoom">
+        Les pedimos cordialmente <span class="underline-gold">conectarse unos minutos antes</span> para acompañarnos desde el inicio de este discurso especial, tan significativo para nosotros.
+      </p>
+      <p class="evento-card-puntualidad" data-solo="presencial">
         Les solicitamos cordialmente asistir <span class="underline-gold">con puntualidad</span> a este discurso especial. Nos encantaría contar con su compañía desde el inicio de este momento tan significativo, permitiéndonos seguir la armonía de la celebración tal como ha sido planeada.
       </p>
-      <a href="https://maps.app.goo.gl/wPzTrCNyCXgLqcY28" target="_blank" class="btn-map">
+      <a href="https://maps.app.goo.gl/wPzTrCNyCXgLqcY28" target="_blank" class="btn-map" data-solo="presencial">
         <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-right:4px"><path d="M2 4l4 5 4-5z"/></svg>Cómo llegar
       </a>
     </div>
@@ -2840,7 +2877,7 @@
 </section>
 
 <!-- ZOOM -->
-<section id="zoom" class="navy-corners">
+<section id="zoom" class="navy-corners" data-solo="presencial">
   <div class="corner-tl"></div>
   <div class="corner-tr"></div>
   <div class="corner-bl"></div>
@@ -2878,7 +2915,7 @@
 </section>
 
 <!-- RECEPCIÓN -->
-<section id="recepcion" class="floral-section">
+<section id="recepcion" class="floral-section" data-solo="presencial">
   <div class="floral-left"></div>
   <div class="floral-right"></div>
   <span class="section-label reveal">11 de Abril · 2027</span>
@@ -2923,7 +2960,7 @@
   </div>
 </section>
 <!-- DRESS CODE -->
-<section id="dresscode" class="navy-corners">
+<section id="dresscode" class="navy-corners" data-solo="presencial">
   <div class="corner-tl"></div>
   <div class="corner-tr"></div>
   <div class="corner-bl"></div>
@@ -3010,7 +3047,7 @@
 </section>
 
 <!-- MÚSICA SUGERIDA -->
-<section id="musica" class="floral-section">
+<section id="musica" class="floral-section" data-solo="presencial">
   <div class="floral-left"></div>
   <div class="floral-right"></div>
   <span class="section-label reveal">Playlist de la celebración</span>
@@ -3042,7 +3079,7 @@
 
 
 <!-- RSVP -->
-<section id="rsvp" class="navy-corners">
+<section id="rsvp" class="navy-corners" data-solo="presencial">
   <div class="corner-tl"></div>
   <div class="corner-tr"></div>
   <div class="corner-bl"></div>
@@ -3081,7 +3118,7 @@
 </section>
 
 <!-- FOTOS QR -->
-<section id="fotos" class="navy-corners">
+<section id="fotos" class="navy-corners" data-solo="presencial">
   <div class="corner-tl"></div>
   <div class="corner-tr"></div>
   <div class="corner-bl"></div>
@@ -3182,7 +3219,7 @@
   <div class="deseos-wall" id="deseosWall" aria-label="Mensajes de nuestros invitados"></div>
 </section>
 
-<div class="no-ninos">
+<div class="no-ninos" data-solo="presencial">
   <p>Este evento está reservado para adultos. Agradecemos su comprensión.</p>
 </div>
 
@@ -4259,6 +4296,30 @@ rsvpPrepare();
   }
   const mNombre = document.getElementById('m-nombre');
   if (mNombre && !mNombre.value) mNombre.value = DN_INVITE.name;
+})();
+
+// ── MODO ZOOM: Ceremonia y Zoom en una sola tarjeta; se alternan los fondos de las secciones ──
+(function () {
+  if (!window.DN_ZOOM) return;
+  const tarjeta = document.querySelector('#evento .evento-card');
+  const zoom = document.querySelector('#zoom .zoom-card');
+  if (tarjeta && zoom) {
+    zoom.classList.remove('reveal');                 // aparece junto con la tarjeta
+    tarjeta.appendChild(zoom);
+  }
+  const deseos = document.getElementById('deseos');
+  const regalos = document.getElementById('regalos');
+  if (deseos && regalos) regalos.parentNode.insertBefore(deseos, regalos);
+  // El menú sigue el mismo orden
+  [['.nav-links', 'li'], ['#nav-mobile', 'a']].forEach(([menu, tag]) => {
+    const m = document.querySelector(menu);
+    const r = m && m.querySelector('a[href="#regalos"]');
+    const d = m && m.querySelector('a[href="#deseos"]');
+    if (!r || !d) return;
+    const rItem = tag === 'li' ? r.parentNode : r;
+    const dItem = tag === 'li' ? d.parentNode : d;
+    m.insertBefore(dItem, rItem);
+  });
 })();
 
 // ── NAV MOBILE ──
