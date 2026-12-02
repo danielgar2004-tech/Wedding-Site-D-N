@@ -2454,16 +2454,54 @@
   /* ── MODO ZOOM (invitados que solo se conectan al discurso) ── */
   html.modo-zoom [data-solo="presencial"],
   html:not(.modo-zoom) [data-solo="zoom"] { display: none !important; }
-  .modo-zoom #evento .evento-card { padding-bottom: 36px; }
-  .evento-card-zoom-note { margin-bottom: 0; }
-  .modo-zoom #evento .zoom-card {
-    background: var(--navy-dark);
-    max-width: none;
-    margin: 28px -12px 0;
-    padding: 36px 22px 32px;
+  /* Zoom dentro de la tarjeta blanca de Ceremonia, con sus mismos tonos */
+  .zoom-claro { background: none; border: 0; padding: 26px 0 0; margin-top: 8px; max-width: none;
+                border-top: 1px solid rgba(184,151,90,0.25); }
+  .zoom-claro::before { display: none; }
+  .zoom-claro .svg-icon { width: 38px; height: 38px; margin-bottom: 12px; }
+  .zoom-claro .zoom-detail { color: var(--ink-warm); font-size: 0.74rem; }
+  .zoom-claro .zoom-detail strong,
+  .zoom-claro .zoom-detail a[x-apple-data-detectors] { color: var(--navy) !important; -webkit-text-fill-color: var(--navy) !important; }
+  .zoom-claro .zoom-times { color: var(--ink-warm); }
+  .zoom-claro .zt-time { color: var(--gold-ink); -webkit-text-fill-color: var(--gold-ink); }
+  .zoom-claro .zt-main .zt-place { color: var(--navy); }
+  .zoom-claro .zt-sep { color: rgba(184,151,90,0.6); }
+  .zoom-claro .zoom-tz-label { color: var(--gold-ink); }
+  .zoom-claro .zoom-divider { background: rgba(184,151,90,0.45); }
+  .zoom-claro .btn-primary { margin-top: 4px; }
+  .zoom-claro-head { display: flex; align-items: center; justify-content: center; gap: 10px;
+                     font-family: var(--sans); font-size: 0.62rem; letter-spacing: 0.28em; text-transform: uppercase;
+                     color: var(--gold-ink); margin: 0 0 18px; }
+
+  /* Indicador "En vivo": punto dorado que late */
+  .live-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex: none; }
+  .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--gold);
+                     animation: livePulse 2.4s ease-out infinite; }
+  @keyframes livePulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(3.2); opacity: 0; } }
+  .zoom-claro .btn-primary.is-live { animation: liveBtn 2.4s ease-in-out infinite; }
+  @keyframes liveBtn { 0%, 100% { box-shadow: 0 0 0 0 rgba(184,151,90,0.45); } 50% { box-shadow: 0 0 0 10px rgba(184,151,90,0); } }
+
+  /* Tu hora local */
+  .zoom-claro .zt-row.is-mine .zt-time { color: var(--navy); -webkit-text-fill-color: var(--navy); }
+  .zoom-claro .zt-row.is-mine .zt-place { color: var(--navy); font-weight: 600; }
+  .zt-local-wrap { text-align: center; margin: 14px 0 2px; }
+  .zt-local span, .zt-local strong { white-space: nowrap; }
+  @media (max-width: 340px) { .modo-zoom .zoom-times { column-gap: 8px; letter-spacing: 0.03em; } .modo-zoom #evento .evento-card { padding-left: 12px !important; padding-right: 12px !important; } .zt-local { letter-spacing: 0.08em !important; padding: 7px 8px 6px !important; } }
+  @media (max-width: 400px) { .modo-zoom #evento .evento-card { padding-left: 18px; padding-right: 18px; } }
+  @media (max-width: 400px) { .zt-local { gap: 8px; padding: 7px 10px 6px; letter-spacing: 0.14em; } .zt-local strong { letter-spacing: 0.04em; } }
+  .zt-local { display: inline-flex; align-items: baseline; gap: 10px; padding: 7px 16px 6px;
+              border: 1px solid rgba(184,151,90,0.55); font-family: var(--sans); font-size: 0.58rem;
+              letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-ink);
+              opacity: 0; transform: translateY(6px); transition: opacity .8s ease .5s, transform .8s ease .5s; }
+  .zt-local strong { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: none; color: var(--navy);
+                     -webkit-text-fill-color: var(--navy); font-weight: 600; }
+  .reveal.visible .zt-local { opacity: 1; transform: none; }
+  .zt-glow { animation: ztGlow 2.6s ease .8s 1 both; }
+  @keyframes ztGlow { 0% { text-shadow: 0 0 0 rgba(184,151,90,0); } 40% { text-shadow: 0 0 14px rgba(184,151,90,0.75); } 100% { text-shadow: 0 0 0 rgba(184,151,90,0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot::after, .zoom-claro .btn-primary.is-live, .zt-glow { animation: none; }
+    .zt-local { transition: none; }
   }
-  .modo-zoom #evento .zoom-card > .zoom-detail:first-of-type { display: none; }   /* la fecha ya está en la tarjeta */
-  .modo-zoom #evento .zoom-card .svg-icon { margin-bottom: 14px; }
 
   /* ── RESPONSIVE ── */
   /* Menú compacto hasta que caben todos los enlaces en una línea */
@@ -4298,28 +4336,80 @@ rsvpPrepare();
   if (mNombre && !mNombre.value) mNombre.value = DN_INVITE.name;
 })();
 
-// ── MODO ZOOM: Ceremonia y Zoom en una sola tarjeta; se alternan los fondos de las secciones ──
+// ── MODO ZOOM: los datos de Zoom pasan a la tarjeta de Ceremonia, con sus mismos tonos ──
 (function () {
   if (!window.DN_ZOOM) return;
   const tarjeta = document.querySelector('#evento .evento-card');
   const zoom = document.querySelector('#zoom .zoom-card');
   if (tarjeta && zoom) {
     zoom.classList.remove('reveal');                 // aparece junto con la tarjeta
+    zoom.classList.add('zoom-claro');
+    const head = document.createElement('p');
+    head.className = 'zoom-claro-head';
+    head.innerHTML = '<span class="live-dot" aria-hidden="true"></span><span>Transmisión por Zoom</span>';
+    const fecha = zoom.querySelector('.zoom-detail');  // la fecha ya está en la tarjeta
+    zoom.insertBefore(head, fecha);
+    fecha.remove();
     tarjeta.appendChild(zoom);
   }
+  // En este modo, Buenos deseos va antes de Regalos para alternar los fondos (también en el menú)
   const deseos = document.getElementById('deseos');
   const regalos = document.getElementById('regalos');
   if (deseos && regalos) regalos.parentNode.insertBefore(deseos, regalos);
-  // El menú sigue el mismo orden
   [['.nav-links', 'li'], ['#nav-mobile', 'a']].forEach(([menu, tag]) => {
     const m = document.querySelector(menu);
     const r = m && m.querySelector('a[href="#regalos"]');
     const d = m && m.querySelector('a[href="#deseos"]');
     if (!r || !d) return;
-    const rItem = tag === 'li' ? r.parentNode : r;
-    const dItem = tag === 'li' ? d.parentNode : d;
-    m.insertBefore(dItem, rItem);
+    m.insertBefore(tag === 'li' ? d.parentNode : d, tag === 'li' ? r.parentNode : r);
   });
+
+  // ── Tu hora local: se resalta la fila del país del invitado y su hora aparece debajo de la tabla ──
+  const INICIO = Date.UTC(2027, 3, 11, 19, 0);       // 11 de abril de 2027, 2:00 PM en Perú
+  const FIN = Date.UTC(2027, 3, 11, 20, 0);          // 3:00 PM en Perú
+  const zonas = {
+    'America/Lima': 'Perú', 'America/Caracas': 'Venezuela', 'America/New_York': 'Florida',
+    'America/Kentucky/Louisville': 'Florida', 'America/Detroit': 'Florida', 'America/Indiana/Indianapolis': 'Florida',
+    'America/Los_Angeles': 'California', 'Europe/Madrid': 'España', 'America/Santiago': 'Chile'
+  };
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const tabla = document.querySelector('.zoom-claro .zoom-times');
+    if (tabla && tz) {
+      const lugar = zonas[tz];
+      const fila = lugar && Array.from(tabla.querySelectorAll('.zt-row'))
+        .find((r) => (r.querySelector('.zt-place') || {}).textContent.indexOf(lugar) === 0);
+      if (fila) {
+        fila.classList.add('is-mine');
+        fila.querySelector('.zt-time').classList.add('zt-glow');
+      }
+      if (tz !== 'America/Lima') {                    // en Perú, la hora principal ya es la suya
+        const ev = new Date(INICIO);
+        const hora = ev.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz }).replace(/\u202f/g, ' ');
+        const otroDia = ev.toLocaleDateString('es', { day: 'numeric', timeZone: tz }) !== '11'
+          ? ' · ' + ev.toLocaleDateString('es', { day: 'numeric', month: 'short', timeZone: tz }) : '';
+        const caja = document.createElement('div');
+        caja.className = 'zt-local-wrap';
+        caja.innerHTML = '<p class="zt-local"><span>Tu hora local</span><strong class="zt-glow"></strong></p>';
+        caja.querySelector('strong').textContent = hora + otroDia;
+        tabla.parentNode.insertBefore(caja, tabla.nextSibling);
+      }
+    }
+  } catch (e) { /* si el navegador no informa la zona horaria, se muestran solo los horarios fijos */ }
+
+  // ── Indicador "En vivo": desde 15 minutos antes del discurso hasta las 3:00 PM (hora de Perú) ──
+  const btn = document.querySelector('.zoom-claro .btn-primary');
+  if (btn) {
+    const texto = btn.textContent.trim();
+    const revisar = () => {
+      const ahora = Date.now();
+      const enVivo = ahora >= INICIO - 15 * 60000 && ahora < FIN;
+      btn.classList.toggle('is-live', enVivo);
+      btn.textContent = enVivo ? 'Unirse en vivo' : texto;
+    };
+    revisar();
+    setInterval(revisar, 30000);
+  }
 })();
 
 // ── NAV MOBILE ──
